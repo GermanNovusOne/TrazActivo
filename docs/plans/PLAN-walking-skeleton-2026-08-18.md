@@ -10,9 +10,10 @@ FND-004 y FND-005 están `DONE` por decisiones humanas aprobadas. `BLK-FND-005-0
 históricamente `RESOLVED`. DB-001 está `DONE` por decisión humana de cierre del 2026-08-20, con PR
 #17 y merge `af05a0f0101a9a562484e2ca899b9645d16cefab` como evidencia. DB-002 está `DONE` por decisión
 humana de cierre del 2026-08-21, con PR #20 y merge
-`08e5d947f39f8c3a8beedc2ec8b45cb438957b16` como evidencia. No existe ninguna Work Package en
-`READY`; todas las demás Work Packages que no están ya finalizadas permanecen `DRAFT` y no están
-autorizadas.
+`08e5d947f39f8c3a8beedc2ec8b45cb438957b16` como evidencia. DB-003 es la única Work Package en
+`READY`, por autorización humana del 2026-08-21 después de aceptar `DEC-DATA-002` y resolver
+`BLK-DB-003-001`. Todas las demás Work Packages que no están ya finalizadas permanecen `DRAFT` y no
+están autorizadas.
 
 ## 1. Decisión o resultado buscado
 
@@ -65,6 +66,7 @@ La rama observada al elaborar el plan fue `planning/walking-skeleton-v1.1`. BAS-
 | DEC-CLI-002 | Decision register | Una DB propia por Client; decisión Aceptada |
 | DEC-CLI-003 | Decision register | Client Resolver/Catalog server-side antes de Prisma; decisión Aceptada |
 | DEC-DATA-001 | Decision register | Prisma aceptado, sujeto a spike de conexiones/migraciones |
+| DEC-DATA-002 | Decision register | Migrators locales dedicados por database, separados de runtime y con permisos database-scoped mínimos |
 | DEC-TEST-001 | Decision register | Client DB A y B reales obligatorias |
 
 ## 4. Alcance
@@ -136,6 +138,7 @@ La rama observada al elaborar el plan fue `planning/walking-skeleton-v1.1`. BAS-
 | DEC-CLI-002 | Aceptada | Una DB propia por Client; no requiere TBD adicional |
 | DEC-CLI-003 | Aceptada | Resolver y Catalog server-side antes de Prisma |
 | DEC-DATA-001 | Aceptada | Prisma sujeto a spike de conexiones/migraciones |
+| DEC-DATA-002 | Aceptada | DB-003 usa migrators locales separados Platform/A/B; privilegio server-level, `db_owner` o cross-DB reabre el blocker |
 | DEC-TEST-001 | Aceptada | Platform DB y dos Client DB locales reales |
 | DEC-AZR-001 | Propuesta heredada | No autoriza producción ni SKU |
 | DEC-AZR-002 | Pendiente | Azure DEV no se planifica hasta resolver hosting |
@@ -154,6 +157,7 @@ La rama observada al elaborar el plan fue `planning/walking-skeleton-v1.1`. BAS-
 | Finalizada | FND-005 | `DONE`; PR #14 mergeado mediante `4084e3a436ef62636eb4ec523f95dd6c39967696`, reporte FND-005 y `BLK-FND-005-001` preservado como `RESOLVED` |
 | Finalizada | DB-001 | `DONE`; PR #17 mergeado mediante `af05a0f0101a9a562484e2ca899b9645d16cefab`, reporte DB-001 y validación post-merge aprobada |
 | Finalizada | DB-002 | `DONE`; PR #20 mergeado mediante `08e5d947f39f8c3a8beedc2ec8b45cb438957b16`, reporte DB-002 y validación post-merge aprobada |
+| Autorizada | DB-003 | Única WP `READY`; `DEC-DATA-002` aceptada y `BLK-DB-003-001` `RESOLVED` el 2026-08-21; grant set mínimo debe demostrarse durante implementación |
 | Bloqueo directo futuro | CLI-003 | `DR-WS-IDENTITY-001`; sólo identidad controlada local/test, sin decidir identidad definitiva, MFA ni Gate 4 |
 | Bloqueo directo futuro | CLI-004 | `DR-WS-DS-001`, que sólo puede resolverse con evidencia de SPI-001 |
 | No bloquea el skeleton local | TBD-PROD-001 | Afecta el alcance final del MVP comercial, no Gate 0 ni foundation |
@@ -161,8 +165,9 @@ La rama observada al elaborar el plan fue `planning/walking-skeleton-v1.1`. BAS-
 
 En el snapshot actual, FND-001, FND-002, FND-003, FND-004 y FND-005 están finalizadas como `DONE`.
 `BLK-FND-005-001` está `RESOLVED`; DB-001 está `DONE` por decisión humana del 2026-08-20 y DB-002
-está `DONE` por decisión humana del 2026-08-21. No existe ninguna WP en `READY`. Todas las demás WPs
-aún no finalizadas permanecen `DRAFT` y no están autorizadas.
+está `DONE` por decisión humana del 2026-08-21. DB-003 es la única WP en `READY`, por autorización
+humana del 2026-08-21; `BLK-DB-003-001` está `RESOLVED`. Todas las demás WPs aún no finalizadas
+permanecen `DRAFT` y no están autorizadas.
 Ninguna WP puede pasar a `READY` sólo por despejar dependencias: todas requieren revisión humana de
 Germán/Eduardo; la ejecución vuelve a detenerse en CLI-003 y CLI-004 si sus DR respectivos siguen
 abiertos.
@@ -185,7 +190,8 @@ abiertos.
    `DONE`; las WPs finalizadas quedan respaldadas por sus PR y reportes de implementación respectivos.
    No ejecutar otra WP sin una autorización humana separada.
 2. Crear una foundation mínima con shells y límites automatizados, sin lógica funcional anticipada.
-3. Levantar tres DB reales, separar schemas Platform/Client y ejecutar DB-003 Platform → A → B.
+3. Ejecutar exclusivamente DB-003 Platform → A → B con las tres identidades migrator gobernadas por
+   `DEC-DATA-002`, mientras sea la única WP en `READY`.
 4. Establecer OpenAPI y el cliente generado antes de construir la UI funcional.
 5. Implementar la frontera Client, ejecutar SPI-001 y mantener DataSource Manager bloqueado hasta cerrar DR-WS-DS-001 con evidencia; TBD-DATA-002 permanece abierto para la prueba de carga.
 6. Construir `AssetItem` desde dominio hacia HTTP, incorporando idempotencia, concurrencia y auditoría.
@@ -212,7 +218,7 @@ abiertos.
 | FND-005 | Platform DB y Client DB A/B locales reproducibles | FND-001 | M | Alto |
 | DB-001 | Prisma schema Platform separado | FND-003,FND-005 | M | Alto |
 | DB-002 | Prisma schema Client separado | FND-003,FND-005 | M | Alto |
-| DB-003 | Migraciones/seed Platform, A y B | DB-001,DB-002,FND-005 | L | Alto |
+| DB-003 | Histories y baseline de migrations Platform/A/B; sin seed funcional | DB-001,DB-002,FND-005,DEC-DATA-002 | L | Alto |
 
 ### Wave 2 — Frontera Client
 
@@ -303,10 +309,18 @@ npm run build
 
 ## 11. Migraciones y datos
 
-- Platform DB y Client DB tienen schemas Prisma, historiales de migración y comandos separados.
+- Platform DB y Client DB tienen schemas Prisma, histories de migration y comandos separados.
 - Platform DB contiene sólo la foundation mínima exigida por PDD, DEC-CLI-002 y DEC-CLI-003; CLI-001 implementa el catálogo sin inventar campos ni un TBD adicional.
 - Client DB A y B reciben la misma versión de schema mediante ejecuciones separadas y evidenciadas.
-- DB-003 crea sólo referencias/sentinelas técnicos A/B. Las identidades/memberships locales ejecutables se agregan en CLI-003 sólo después de aprobar `DR-WS-IDENTITY-001`; esto no decide el modelo definitivo de identidad.
+- DB-003 usa como sentinelas técnicos únicamente la identidad SQL observada y la metadata
+  `_prisma_migrations` gestionada por Prisma; no crea tablas ad hoc, referencias funcionales de
+  catálogo ni seed. El seed funcional A/B pertenece a CLI-001. Las identidades/memberships locales
+  ejecutables se agregan en CLI-003 sólo después de aprobar `DR-WS-IDENTITY-001`; esto no decide el
+  modelo definitivo de identidad.
+- `DEC-DATA-002` separa los migrators locales Platform/A/B de los usuarios runtime, limita sus
+  permisos al scope de cada database y asigna a DB-003 su provisioning/revocación mediante el canal
+  bootstrap FND-005. La decisión no autoriza identidad productiva, `sa`, `db_owner`, server roles ni
+  acceso cross-database.
 - `AssetItem`, idempotencia y auditoría llegan mediante migraciones Client DB versionadas.
 - Ninguna migración consulta varias Client DB dentro de una transacción de negocio.
 - No hay secretos ni connection strings versionadas; las referencias locales usan configuración segura fuera del catálogo.
@@ -402,6 +416,24 @@ seeds o adquisición runtime Client. Los riesgos `deepmerge-ts`, TLS loopback y 
 permanecen abiertos y no bloqueantes para este cierre. DB-003, API-001, AST-001, CLI-001 y todas las
 demás WPs no finalizadas permanecen `DRAFT` y no autorizadas.
 
+La evaluación inicial del 2026-08-21 de DB-003 confirmó DB-001, DB-002 y FND-005 `DONE`, y
+`TBD-DEV-001` satisfecho mediante FND-001/`DEC-DEV-001`. También reconcilia el ownership: DB-003 es
+owner de histories/artifacts, aplicación Platform/A/B, migration state, rebuild y drift real;
+CLI-001 conserva modelos/migrations funcionales de catálogo y su seed A/B. Con schemas model-free,
+DB-003 no crea un seed técnico ni tablas sentinela: usa identidad SQL y metadata Prisma gestionada
+por la herramienta. FND-005 acredita sólo `CONNECT` para sus usuarios locales; no existe decisión
+sobre la identidad con permisos DDL que mantendrá `_prisma_migrations`. En ese momento
+`BLK-DB-003-001` quedó `OPEN`, DB-003 permaneció `DRAFT` y ninguna WP quedó autorizada.
+
+La continuación humana del 2026-08-21 acepta `DEC-DATA-002`: tres migrators locales dedicados,
+database-scoped y separados de runtime; DB-003 es owner de provisioning/revocación y puede reutilizar
+el bootstrap FND-005 sin entregar su credencial a Prisma. Quedan prohibidos `sa`, `db_owner`, server
+roles, cross-DB y fallback privilegiado. La necesidad de cualquiera de ellos reabre
+`BLK-DB-003-001`. Con esa frontera inequívoca, el blocker queda `RESOLVED` y DB-003 cambia
+exclusivamente de `DRAFT` a `READY`; el grant set exacto debe demostrarse por permiso durante la
+implementación. API-001, AST-001, CLI-001 y todas las demás WPs futuras permanecen `DRAFT` y no
+autorizadas.
+
 - bootstrap desde clon limpio documentado;
 - OpenAPI Control/Data y diff del cliente generado;
 - inventario de Platform DB, Client DB A y Client DB B;
@@ -436,7 +468,7 @@ Gate 0 / BAS-001 [precondición satisfecha externamente]
 → FND-001 [DONE; PR #1 y reporte de implementación]
 → FND-003 [DONE; PR #8 y merge `860910a`] + FND-005 [DONE; PR #14 y merge `4084e3a`]
 → DB-001 [DONE] + DB-002 [DONE]
-→ DB-003
+→ DB-003 [READY; única WP autorizada; `BLK-DB-003-001` RESOLVED]
 → CLI-001
 → CLI-002 [API-001 en paralelo tras FND-003]
 → CLI-003 [DR-WS-IDENTITY-001]
@@ -459,10 +491,10 @@ Gate 0 / BAS-001 [precondición satisfecha externamente]
 
 - FND-001, FND-002, FND-003, FND-004 y FND-005 están `DONE`; `BLK-FND-004-001` y
   `BLK-FND-005-001` permanecen históricamente `RESOLVED`. DB-001 y DB-002 están `DONE` por decisiones
-  humanas separadas de cierre del 2026-08-20 y 2026-08-21, respectivamente. No existe una WP en
-  `READY`.
-- En Wave 1: DB-001 y DB-002 están `DONE`. API-001 y DB-003 permanecen `DRAFT` hasta una autorización
-  humana separada.
+  humanas separadas de cierre del 2026-08-20 y 2026-08-21, respectivamente. DB-003 es la única WP en
+  `READY`; `BLK-DB-003-001` está `RESOLVED` mediante `DEC-DATA-002`.
+- En Wave 1: DB-001 y DB-002 están `DONE`; DB-003 es la única WP autorizada. API-001 permanece
+  `DRAFT` hasta una autorización humana separada.
 - AST-001 puede adelantarse una vez cerrado FND-004, en paralelo con la frontera Client; AST-002 espera CLI-004/CLI-005 y DB-002.
 - En Wave 4: API-002, AUD-001 y OBS-001 pueden avanzar en paralelo después de AST-003; UX-001 empieza cuando se satisfacen sus dependencias. En Wave 5, QA-001 consolida backend/contrato y QA-002 realiza la aceptación final.
 - No se paralelizan pasos que alterarían el orden Catalog/Resolver/Membership/Context/DataSource Manager.
@@ -472,8 +504,9 @@ Gate 0 / BAS-001 [precondición satisfecha externamente]
 El plan se considera completado, no implementado, cuando todos sus WP existen y tienen
 trazabilidad, dependencias, pruebas y bloqueos explícitos. En el estado actual, BAS-001, FND-001,
 FND-002, FND-003, FND-004, FND-005, DB-001 y DB-002 están `DONE`; `BLK-FND-005-001` está
-`RESOLVED`. No existe ninguna WP en `READY`. Todas las demás WPs aún no finalizadas permanecen
-`DRAFT` y no están autorizadas. El Walking Skeleton sólo se considera
+`RESOLVED`. DB-003 es la única WP en `READY` y `BLK-DB-003-001` está `RESOLVED` mediante
+`DEC-DATA-002`. Todas las demás WPs aún no finalizadas permanecen `DRAFT` y no están autorizadas. El
+Walking Skeleton sólo se considera
 implementado y aprobado localmente cuando:
 
 - Gate 0, Gate 1, Gate 2 y Gate 3 tienen evidencia humana de salida;

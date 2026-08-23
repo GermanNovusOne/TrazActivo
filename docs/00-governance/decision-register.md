@@ -7,6 +7,7 @@
 | DEC-ARCH-003 | REST + Swagger/OpenAPI como contrato | Aceptada | Arquitectura | Cliente TS generado y contract tests |
 | DEC-ARCH-004 | Domain Layer y Policy Engine en TypeScript puro | Aceptada | Arquitectura/Producto | Sin dependencias de Nest/Prisma/UI |
 | DEC-DATA-001 | Prisma para persistencia | Aceptada | Arquitectura | Spike de conexiones y migraciones |
+| DEC-DATA-002 | Identidades locales dedicadas por database para Prisma Migrate, separadas de runtime y limitadas a permisos database-scoped de mínimo privilegio | Aceptada | Germán/Eduardo - Arquitectura | DB-003 usa migrators Platform/A/B separados, sin `sa`, server roles ni acceso cross-DB; cualquier necesidad de privilegio server-level reabre `BLK-DB-003-001` |
 | DEC-CLI-001 | `Client` es frontera canónica | Aceptada | Producto/Arquitectura | Cliente en UI, Client en código |
 | DEC-CLI-002 | Una DB propia por cliente | Aceptada | Arquitectura/Seguridad | Pruebas multi-client P0 |
 | DEC-CLI-003 | Client Resolver y Client Catalog server-side | Aceptada | Arquitectura/Seguridad | Antes de abrir Prisma |
